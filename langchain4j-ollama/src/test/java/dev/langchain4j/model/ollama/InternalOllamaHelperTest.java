@@ -143,4 +143,44 @@ class InternalOllamaHelperTest {
 
         assertThat(json).doesNotContain("truncate");
     }
+
+    @Test
+    void serializesThinkingLevelForChatAndStreaming() {
+        OllamaChatRequestParameters parameters = OllamaChatRequestParameters.builder()
+                .modelName("gpt-oss")
+                .thinkingLevel("medium")
+                .build();
+
+        assertThat(thinkingJson(parameters, false)).contains("\"think\":\"medium\"");
+        assertThat(thinkingJson(parameters, true)).contains("\"think\":\"medium\"");
+    }
+
+    @Test
+    void treatsBooleanAndStringAsOneLogicalParameter() {
+        OllamaChatRequestParameters enabled = OllamaChatRequestParameters.builder()
+                .modelName("gpt-oss")
+                .think(true)
+                .build();
+        OllamaChatRequestParameters level = OllamaChatRequestParameters.builder()
+                .thinkingLevel("high")
+                .build();
+        OllamaChatRequestParameters disabled = OllamaChatRequestParameters.builder()
+                .think(false)
+                .build();
+
+        assertThat(thinkingJson(enabled, false)).contains("\"think\":true");
+        assertThat(thinkingJson(enabled.overrideWith(level), false)).contains("\"think\":\"high\"");
+        assertThat(thinkingJson(enabled.overrideWith(level).overrideWith(disabled), true))
+                .contains("\"think\":false");
+        assertThat(thinkingJson(OllamaChatRequestParameters.builder()
+                .modelName("gpt-oss").think(null).build(), false)).doesNotContain("\"think\":");
+    }
+
+    private static String thinkingJson(OllamaChatRequestParameters parameters, boolean streaming) {
+        ChatRequest chatRequest = ChatRequest.builder()
+                .messages(UserMessage.from("Hello"))
+                .parameters(parameters)
+                .build();
+        return OllamaJsonUtils.toJsonWithoutIdent(InternalOllamaHelper.toOllamaChatRequest(chatRequest, streaming));
+    }
 }

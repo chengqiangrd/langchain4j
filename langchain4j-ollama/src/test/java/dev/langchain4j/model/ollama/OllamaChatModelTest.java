@@ -57,4 +57,31 @@ class OllamaChatModelTest {
         assertThat(parameters.mainGPU()).isEqualTo(0);
         assertThat(parameters.useMmap()).isTrue();
     }
+
+    @Test
+    void modelBuilderThinkingValueOverridesDefaultRequestParameters() {
+        OllamaChatModel model = OllamaChatModel.builder()
+                .baseUrl("http://localhost:11434")
+                .modelName("gpt-oss")
+                .defaultRequestParameters(OllamaChatRequestParameters.builder()
+                        .think(false)
+                        .build())
+                .thinkingLevel("low")
+                .build();
+
+        assertThat(model.defaultRequestParameters().thinkingLevel()).isEqualTo("low");
+        assertThat(model.defaultRequestParameters().think()).isNull();
+
+        OllamaStreamingChatModel streamingModel = OllamaStreamingChatModel.builder()
+                .baseUrl("http://localhost:11434")
+                .modelName("gpt-oss")
+                .defaultRequestParameters(OllamaChatRequestParameters.builder()
+                        .thinkingLevel("high")
+                        .build())
+                .think(false)
+                .build();
+
+        assertThat(streamingModel.defaultRequestParameters().think()).isFalse();
+        assertThat(streamingModel.defaultRequestParameters().thinkingLevel()).isNull();
+    }
 }

@@ -75,7 +75,9 @@ abstract class OllamaBaseChatModel {
                 .seed(getOrDefault(builder.seed, ollamaParameters.seed()))
                 .minP(getOrDefault(builder.minP, ollamaParameters.minP()))
                 .keepAlive(ollamaParameters.keepAlive())
-                .think(getOrDefault(builder.think, ollamaParameters.think()))
+                .thinkValue(builder.thinkingLevel != null
+                        ? builder.thinkingLevel
+                        : getOrDefault(builder.think, ollamaParameters.thinkValue()))
                 .truncate(getOrDefault(builder.truncate, ollamaParameters.truncate()))
                 .numThread(ollamaParameters.numThread())
                 .numKeep(ollamaParameters.numKeep())
@@ -117,6 +119,7 @@ abstract class OllamaBaseChatModel {
         protected Double minP;
         protected ResponseFormat responseFormat;
         protected Boolean think;
+        private String thinkingLevel;
         protected Boolean truncate;
         protected Boolean returnThinking;
         protected Duration timeout;
@@ -239,6 +242,17 @@ abstract class OllamaBaseChatModel {
          */
         public B think(Boolean think) {
             this.think = think;
+            this.thinkingLevel = null;
+            return self();
+        }
+
+        /**
+         * Selects a model-specific thinking level as reported by Ollama's {@code /api/show}.
+         * Replaces the value set by {@link #think(Boolean)}. A null value clears this selection.
+         */
+        public B thinkingLevel(String thinkingLevel) {
+            this.thinkingLevel = thinkingLevel;
+            this.think = null;
             return self();
         }
 

@@ -456,6 +456,9 @@ parameters:
   - `true`: the LLM thinks and returns thoughts in a separate `thinking` field
   - `false`: the LLM does not think
   - `null` (not set): reasoning LLMs (e.g., DeepSeek R1) will prepend thoughts, delimited by `<think>` and `</think>`, to the actual response
+- `thinkingLevel("medium")`: sends a named level in the same `think` request field for models
+  that support named levels. Use the exact value reported by [Ollama](https://docs.ollama.com/capabilities/thinking).
+  Setting it replaces the boolean `think` setting.
 - `returnThinking`: controls whether `thinking` field from the API response is parsed
 and returned in the `AiMessage.thinking()` and whether to invoke the `StreamingChatResponseHandler.onPartialThinking()`
 and `TokenStream.onPartialThinking()` callbacks when using `OllamaStreamingChatModel`. Disabled by default.

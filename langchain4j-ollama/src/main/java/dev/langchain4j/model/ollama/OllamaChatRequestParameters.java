@@ -22,7 +22,7 @@ public class OllamaChatRequestParameters extends DefaultChatRequestParameters {
     private final Integer seed;
     private final Double minP;
     private final Integer keepAlive;
-    private final Boolean think;
+    private final Object think;
     private final Boolean truncate;
     private final Integer numKeep;
     private final Double typicalP;
@@ -118,6 +118,17 @@ public class OllamaChatRequestParameters extends DefaultChatRequestParameters {
     }
 
     public Boolean think() {
+        return think instanceof Boolean enabled ? enabled : null;
+    }
+
+    /**
+     * Returns the named Ollama thinking level, or {@code null} when none is selected.
+     */
+    public String thinkingLevel() {
+        return think instanceof String level ? level : null;
+    }
+
+    Object thinkValue() {
         return think;
     }
 
@@ -241,7 +252,7 @@ public class OllamaChatRequestParameters extends DefaultChatRequestParameters {
         private Integer seed;
         private Double minP;
         private Integer keepAlive;
-        private Boolean think;
+        private Object think;
         private Boolean truncate;
         private Integer numKeep;
         private Double typicalP;
@@ -270,7 +281,7 @@ public class OllamaChatRequestParameters extends DefaultChatRequestParameters {
                 seed(getOrDefault(ollamaChatRequestParameters.seed, seed));
                 minP(getOrDefault(ollamaChatRequestParameters.minP, minP));
                 keepAlive(getOrDefault(ollamaChatRequestParameters.keepAlive, keepAlive));
-                think(getOrDefault(ollamaChatRequestParameters.think, think));
+                thinkValue(getOrDefault(ollamaChatRequestParameters.think, think));
                 truncate(getOrDefault(ollamaChatRequestParameters.truncate, truncate));
             }
             return this;
@@ -411,6 +422,18 @@ public class OllamaChatRequestParameters extends DefaultChatRequestParameters {
          * @see OllamaChatModel.Builder#returnThinking(Boolean)
          */
         public Builder think(Boolean think) {
+            return thinkValue(think);
+        }
+
+        /**
+         * Selects a model-specific thinking level as reported by Ollama's {@code /api/show}.
+         * Replaces the value set by {@link #think(Boolean)}. A null value clears this selection.
+         */
+        public Builder thinkingLevel(String thinkingLevel) {
+            return thinkValue(thinkingLevel);
+        }
+
+        Builder thinkValue(Object think) {
             this.think = think;
             return this;
         }
